@@ -8,6 +8,7 @@ import {buildRobotsTxt} from './src/seo/seoGenerators.ts';
 
 export default defineConfig(() => {
   return {
+    base: './',
     plugins: [
       react(),
       tailwindcss(),
@@ -170,6 +171,12 @@ export default defineConfig(() => {
             const publicSwPath = path.resolve(import.meta.dirname, 'public/sw.js');
             if (fs.existsSync(publicSwPath)) {
               fs.copyFileSync(publicSwPath, path.resolve(distDir, 'sw.js'));
+            }
+
+            // Ensure no .well-known folder exists in the final build artifact
+            const distWellKnown = path.resolve(distDir, '.well-known');
+            if (fs.existsSync(distWellKnown)) {
+              fs.rmSync(distWellKnown, {recursive: true, force: true});
             }
           },
         },
