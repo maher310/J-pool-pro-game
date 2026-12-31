@@ -209,6 +209,8 @@ const ALLOWED_POOL_DOMAINS = [
   'poki.com',
   'itch.io',
   'itch.zone',
+  'gamemonetize.com',
+  'gamemonetize.co',
   'vercel.app',
   'netlify.app',
   'usercontent.goog',
@@ -245,6 +247,18 @@ function isAllowedPoolDomain(): boolean {
     }
   }
   return false;
+}
+
+export function triggerGameMonetizeBanner(): void {
+  if (typeof window === 'undefined') return;
+  const sdk = (window as unknown as {sdk?: {showBanner?: () => void}}).sdk;
+  if (sdk && typeof sdk.showBanner === 'function') {
+    try {
+      sdk.showBanner();
+    } catch {
+      // Ignore SDK banner errors
+    }
+  }
 }
 
 const TURN_LIMIT_SEC = 30;
@@ -614,6 +628,26 @@ function RoyalPoolGameInner({initialJoinRoom, initialMode, standalone = false}: 
       document.body.classList.remove('juzoor-fs-lock');
     };
   }, [standalone]);
+
+  // Pause/Mute game audio during GameMonetize ad playback
+  const preAdMutedRef = useRef(muted);
+  useEffect(() => {
+    const handleSdkPause = () => {
+      preAdMutedRef.current = mutedRef.current;
+      setMuted(true);
+      mutedRef.current = true;
+    };
+    const handleSdkStart = () => {
+      setMuted(preAdMutedRef.current);
+      mutedRef.current = preAdMutedRef.current;
+    };
+    window.addEventListener('gamemonetize:pause', handleSdkPause);
+    window.addEventListener('gamemonetize:start', handleSdkStart);
+    return () => {
+      window.removeEventListener('gamemonetize:pause', handleSdkPause);
+      window.removeEventListener('gamemonetize:start', handleSdkStart);
+    };
+  }, []);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
   const [showArmory, setShowArmory] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -1681,10 +1715,12 @@ function RoyalPoolGameInner({initialJoinRoom, initialMode, standalone = false}: 
         spawnConfettiBurst();
         playVictoryFanfare(mutedRef.current);
         triggerHaptic([22, 35, 30]);
+        triggerGameMonetizeBanner();
       } else if (trickShotsRef.current >= td.parShots + 3) {
         clearSavedPoolMatch();
         setTrickResult('fail');
         playDefeatTone(mutedRef.current);
+        triggerGameMonetizeBanner();
       } else {
         if (comboHighlight) {
           setCanReplay(true);
@@ -1825,6 +1861,7 @@ function RoyalPoolGameInner({initialJoinRoom, initialMode, standalone = false}: 
     if (nextWinner) {
       clearSavedPoolMatch();
       trackGameOver('pool');
+      triggerGameMonetizeBanner();
       setWinner(nextWinner);
       winnerRef.current = nextWinner;
       const didIWin =
@@ -2010,6 +2047,7 @@ function RoyalPoolGameInner({initialJoinRoom, initialMode, standalone = false}: 
             clearSavedPoolMatch();
             blitzOverRef.current = true;
             setBlitzOver(true);
+            triggerGameMonetizeBanner();
             ballsMovingRef.current = false;
             shotInFlightRef.current = false;
             setIsShootingPhase(false);
@@ -3125,6 +3163,7 @@ function RoyalPoolGameInner({initialJoinRoom, initialMode, standalone = false}: 
   };
 
   const handleReturnToMainMenu = () => {
+    triggerGameMonetizeBanner();
     if (opponentModeRef.current === 'online') {
       mp.leaveRoom();
       mp.closeLobby();

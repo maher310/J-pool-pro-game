@@ -12,6 +12,30 @@
       gtag('config', 'G-08HER7RW7M');
     </script>
     <!-- End Google tag (gtag.js) -->
+    <!-- GameMonetize SDK -->
+    <script type="text/javascript">
+      window.SDK_OPTIONS = {
+        gameId: "ioz3bpg0o8lh4lbbnnf161ovv8gegyg5",
+        onEvent: function (a) {
+          switch (a.name) {
+            case "SDK_GAME_PAUSE":
+              window.dispatchEvent(new CustomEvent("gamemonetize:pause"));
+              break;
+            case "SDK_GAME_START":
+              window.dispatchEvent(new CustomEvent("gamemonetize:start"));
+              break;
+            case "SDK_READY":
+              window.dispatchEvent(new CustomEvent("gamemonetize:ready"));
+              break;
+          }
+        }
+      };
+      (function (a, b, c) {
+        var d = a.getElementsByTagName(b)[0];
+        a.getElementById(c) || (a = a.createElement(b), a.id = c, a.src = "https://api.gamemonetize.com/sdk.js", d.parentNode.insertBefore(a, d))
+      })(document, "script", "gamemonetize-sdk");
+    </script>
+    <!-- End GameMonetize SDK -->
     <script id="juzoor-cache-buster">
       (function () {
         var APP_VERSION = '2026.12.30.1';
