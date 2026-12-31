@@ -125,23 +125,6 @@ export default defineConfig(() => {
           return null;
         },
       },
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." still resolve in production builds. Do not remove.
-      {
-        name: 'copy-unbundled-src-assets',
-        apply: 'build' as const,
-        closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
-          const distDir = path.resolve(import.meta.dirname, 'dist');
-          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
-          }
-        },
-      },
       {
         name: 'jpool-standalone-build-finalize',
         enforce: 'post' as const,
@@ -186,6 +169,7 @@ export default defineConfig(() => {
       include: ['react', 'react-dom', 'react-dom/client', 'lucide-react', 'three'],
     },
     build: {
+      outDir: 'dist',
       rollupOptions: {
         output: {
           manualChunks(id: string) {
