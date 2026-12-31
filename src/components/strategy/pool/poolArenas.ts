@@ -1,5 +1,6 @@
 import type {AiDifficulty} from '../strategyTypes';
 import type {FeltThemeId} from './poolCosmetics';
+import {safeLocalStorage} from '../../../utils/safeStorage';
 
 export type ArenaId =
   | 'imperial_jade'
@@ -333,7 +334,7 @@ export interface BlitzBestData {
 
 export function loadBlitzBest(): BlitzBestData {
   try {
-    const raw = window.localStorage.getItem(BLITZ_BEST_KEY);
+    const raw = safeLocalStorage.getItem(BLITZ_BEST_KEY);
     if (!raw) return {bestScore: 0, bestPots: 0, bestCombo: 1};
     const p = JSON.parse(raw) as Partial<BlitzBestData>;
     return {
@@ -354,7 +355,7 @@ export function saveBlitzBest(score: number, pots: number, combo: number): Blitz
     bestCombo: Math.max(prev.bestCombo, Math.floor(combo)),
   };
   try {
-    window.localStorage.setItem(BLITZ_BEST_KEY, JSON.stringify(next));
+    safeLocalStorage.setItem(BLITZ_BEST_KEY, JSON.stringify(next));
   } catch {
     // ignore storage quota errors
   }

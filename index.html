@@ -35,174 +35,6 @@
         a.getElementById(c) || (a = a.createElement(b), a.id = c, a.src = "https://api.gamemonetize.com/sdk.js", d.parentNode.insertBefore(a, d))
       })(document, "script", "gamemonetize-sdk");
     </script>
-    <!-- End GameMonetize SDK -->
-    <script id="juzoor-cache-buster">
-      (function () {
-        var APP_VERSION = '2026.12.30.1';
-        var VERSION_KEY = 'juzoor_app_version';
-        var RELOAD_GUARD_KEY = 'juzoor_cache_reload_guard';
-
-        try {
-          if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-            return;
-          }
-
-          var savedVersion = null;
-          try {
-            savedVersion = window.localStorage.getItem(VERSION_KEY);
-          } catch (_) {
-            return;
-          }
-
-          if (savedVersion === APP_VERSION) {
-            return;
-          }
-
-          var reloadAttempted = null;
-          try {
-            reloadAttempted = window.sessionStorage.getItem(RELOAD_GUARD_KEY);
-          } catch (_) {}
-
-          if (reloadAttempted === APP_VERSION) {
-            try {
-              window.localStorage.setItem(VERSION_KEY, APP_VERSION);
-            } catch (_) {}
-            return;
-          }
-
-          var cleanupAndReload = function (shouldReload) {
-            var tasks = [];
-
-            if (
-              typeof navigator !== 'undefined' &&
-              'serviceWorker' in navigator &&
-              navigator.serviceWorker.getRegistrations
-            ) {
-              tasks.push(
-                navigator.serviceWorker
-                  .getRegistrations()
-                  .then(function (registrations) {
-                    return Promise.all(
-                      registrations.map(function (reg) {
-                        return reg.unregister();
-                      })
-                    );
-                  })
-                  .catch(function () {})
-              );
-            }
-
-            if (typeof caches !== 'undefined' && caches.keys) {
-              tasks.push(
-                caches
-                  .keys()
-                  .then(function (keys) {
-                    return Promise.all(
-                      keys.map(function (key) {
-                        return caches.delete(key);
-                      })
-                    );
-                  })
-                  .catch(function () {})
-              );
-            }
-
-            Promise.all(tasks)
-              .catch(function () {})
-              .then(function () {
-                try {
-                  window.localStorage.setItem(VERSION_KEY, APP_VERSION);
-                } catch (_) {}
-
-                if (!shouldReload) {
-                  return;
-                }
-
-                try {
-                  window.sessionStorage.setItem(RELOAD_GUARD_KEY, APP_VERSION);
-                } catch (_) {}
-
-                if (typeof fetch === 'function') {
-                  fetch(window.location.href, {cache: 'reload', credentials: 'same-origin'})
-                    .catch(function () {})
-                    .then(function () {
-                      window.location.reload();
-                    });
-                } else {
-                  window.location.reload();
-                }
-              });
-          };
-
-          if (savedVersion !== null) {
-            cleanupAndReload(true);
-            return;
-          }
-
-          var checks = [];
-          if (
-            typeof navigator !== 'undefined' &&
-            'serviceWorker' in navigator &&
-            navigator.serviceWorker.getRegistrations
-          ) {
-            checks.push(
-              navigator.serviceWorker
-                .getRegistrations()
-                .then(function (regs) {
-                  return Boolean(regs && regs.length > 0);
-                })
-                .catch(function () {
-                  return false;
-                })
-            );
-          }
-          if (typeof caches !== 'undefined' && caches.keys) {
-            checks.push(
-              caches
-                .keys()
-                .then(function (keys) {
-                  return Boolean(keys && keys.length > 0);
-                })
-                .catch(function () {
-                  return false;
-                })
-            );
-          }
-
-          if (checks.length === 0) {
-            try {
-              window.localStorage.setItem(VERSION_KEY, APP_VERSION);
-            } catch (_) {}
-            return;
-          }
-
-          Promise.all(checks)
-            .then(function (results) {
-              var hasLegacyCache = results.some(Boolean);
-              if (hasLegacyCache) {
-                cleanupAndReload(true);
-              } else {
-                try {
-                  window.localStorage.setItem(VERSION_KEY, APP_VERSION);
-                } catch (_) {}
-              }
-            })
-            .catch(function () {
-              try {
-                window.localStorage.setItem(VERSION_KEY, APP_VERSION);
-              } catch (_) {}
-            });
-
-          if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-            navigator.serviceWorker.addEventListener('message', function (event) {
-              if (event.data && (event.data.type === 'RELOAD_PAGE' || event.data === 'RELOAD_PAGE')) {
-                window.location.reload();
-              }
-            });
-          }
-        } catch (_) {}
-      })();
-    </script>
     <meta name="google-site-verification" content="fq19GZU35VwJQ12GmRed2XHYhGYrA83zRJDc9wg6Zkw" />
     <title>J Pool Pro | Online 8-Ball, 9-Ball &amp; Trickshot Billiards</title>
     <link rel="canonical" href="https://juzoorplay.com/games/pool" />
@@ -467,5 +299,36 @@
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      (function() {
+        function removeSplash() {
+          try {
+            var splash = document.getElementById('juzoor-inline-splash');
+            if (splash) {
+              splash.style.opacity = '0';
+              splash.style.visibility = 'hidden';
+              setTimeout(function() {
+                try {
+                  if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+                } catch(e) {}
+              }, 300);
+            }
+          } catch(e) {}
+        }
+        // Run fail-safe removal quickly so the splash screen never hangs
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+          setTimeout(removeSplash, 150);
+        } else {
+          document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(removeSplash, 150);
+          });
+          window.addEventListener('load', function() {
+            setTimeout(removeSplash, 50);
+          });
+        }
+        // Absolute maximum fallback
+        setTimeout(removeSplash, 700);
+      })();
+    </script>
   </body>
 </html>

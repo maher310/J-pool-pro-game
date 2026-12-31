@@ -2,6 +2,7 @@ import type {PoolBall, PoolVariant, BallGroup} from './poolEngine';
 import type {AiDifficulty} from '../strategyTypes';
 import type {ArenaId, BoxLootReward, CueShards, CueStatKey, CueStats, VictoryBox, VictoryBoxTier} from './poolArenas';
 import {MAX_CUE_STAT_LEVEL, VALID_ARENA_IDS, getUpgradeCoinCost, getUpgradeShardCost, rollVictoryBoxLoot} from './poolArenas';
+import {safeLocalStorage} from '../../../utils/safeStorage';
 
 export type FeltThemeId = 'royal_blue' | 'emerald' | 'crimson_gold' | 'midnight_neon';
 export type CueSkinId =
@@ -734,7 +735,7 @@ function getLocalDateKey(): string {
 
 export function loadPoolProfile(): PoolProfile {
   try {
-    const raw = window.localStorage.getItem(POOL_PROFILE_KEY);
+    const raw = safeLocalStorage.getItem(POOL_PROFILE_KEY);
     if (!raw) {
       const initial: PoolProfile = {
         ...DEFAULT_PROFILE,
@@ -765,9 +766,9 @@ export function loadPoolProfile(): PoolProfile {
     let equippedTheme: FeltThemeId =
       p.equippedTheme && unlockedThemes.includes(p.equippedTheme) ? p.equippedTheme : 'royal_blue';
     const migratedKey = 'juzoor_pool_jpro_blue_v1';
-    if (!window.localStorage.getItem(migratedKey)) {
+    if (!safeLocalStorage.getItem(migratedKey)) {
       if (equippedTheme === 'emerald') equippedTheme = 'royal_blue';
-      window.localStorage.setItem(migratedKey, '1');
+      safeLocalStorage.setItem(migratedKey, '1');
     }
 
     const rawEquippedCue = p.equippedCue && unlockedCues.includes(p.equippedCue) ? p.equippedCue : 'classic_cedar';
@@ -887,7 +888,7 @@ export function removePoolFriend(profile: PoolProfile, friendId: string): PoolPr
 
 export function savePoolProfile(profile: PoolProfile): PoolProfile {
   try {
-    window.localStorage.setItem(POOL_PROFILE_KEY, JSON.stringify(profile));
+    safeLocalStorage.setItem(POOL_PROFILE_KEY, JSON.stringify(profile));
   } catch {
     // ignore storage quota errors
   }
@@ -1117,7 +1118,7 @@ export function savePoolMatch(snapshot: Omit<SavedPoolMatch, 'version' | 'savedA
       version: 1,
       savedAt: Date.now(),
     };
-    window.localStorage.setItem(POOL_AUTOSAVE_KEY, JSON.stringify(payload));
+    safeLocalStorage.setItem(POOL_AUTOSAVE_KEY, JSON.stringify(payload));
   } catch {
     // ignore storage quota errors
   }
@@ -1125,7 +1126,7 @@ export function savePoolMatch(snapshot: Omit<SavedPoolMatch, 'version' | 'savedA
 
 export function loadSavedPoolMatch(): SavedPoolMatch | null {
   try {
-    const raw = window.localStorage.getItem(POOL_AUTOSAVE_KEY);
+    const raw = safeLocalStorage.getItem(POOL_AUTOSAVE_KEY);
     if (!raw) return null;
     const data = JSON.parse(raw) as Partial<SavedPoolMatch>;
     if (
@@ -1171,7 +1172,7 @@ export function loadSavedPoolMatch(): SavedPoolMatch | null {
 
 export function clearSavedPoolMatch(): void {
   try {
-    window.localStorage.removeItem(POOL_AUTOSAVE_KEY);
+    safeLocalStorage.removeItem(POOL_AUTOSAVE_KEY);
   } catch {
     // ignore storage errors
   }

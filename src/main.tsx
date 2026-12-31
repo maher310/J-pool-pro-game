@@ -2,28 +2,36 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 
-// Register service worker to satisfy Chromium PWA criteria and enable beforeinstallprompt
-if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register('./sw.js')
-      .catch((err) => {
-        console.warn('SW registration failed:', err);
-      });
-  });
+// Standalone build: service worker registration disabled to guarantee instant iframe launch
+
+const rootEl = document.getElementById('root');
+if (rootEl) {
+  createRoot(rootEl).render(<App />);
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
-
-// Smoothly fade out and remove inline pre-loader splash screen
+// Immediately fade out and remove splash screen
 if (typeof window !== 'undefined') {
-  window.requestAnimationFrame(() => {
-    const splash = document.getElementById('juzoor-inline-splash');
-    if (splash) {
-      splash.style.opacity = '0';
-      splash.style.visibility = 'hidden';
-      setTimeout(() => splash.remove(), 400);
+  const dismissSplash = () => {
+    try {
+      const splash = document.getElementById('juzoor-inline-splash');
+      if (splash) {
+        splash.style.opacity = '0';
+        splash.style.visibility = 'hidden';
+        setTimeout(() => {
+          try {
+            if (splash.parentNode) splash.parentNode.removeChild(splash);
+          } catch {
+            // ignore
+          }
+        }, 150);
+      }
+    } catch {
+      // ignore
     }
-  });
+  };
+
+  dismissSplash();
+  window.requestAnimationFrame(dismissSplash);
+  setTimeout(dismissSplash, 100);
 }
 

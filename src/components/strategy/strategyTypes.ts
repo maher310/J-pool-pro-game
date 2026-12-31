@@ -1,3 +1,5 @@
+import {safeLocalStorage} from '../../utils/safeStorage';
+
 export type StrategyGameId = 'pool' | 'chess' | 'ludo' | 'archery' | 'helix';
 
 export type AiDifficulty = 'easy' | 'medium' | 'hard';
@@ -36,10 +38,10 @@ const PLAYER_NAME_KEY = 'juzoor_strategy_player_name';
 
 export function getOrCreateClientId(): string {
   try {
-    const existing = window.localStorage.getItem(CLIENT_ID_KEY);
+    const existing = safeLocalStorage.getItem(CLIENT_ID_KEY);
     if (existing && existing.length >= 6) return existing;
     const generated = `jz_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-    window.localStorage.setItem(CLIENT_ID_KEY, generated);
+    safeLocalStorage.setItem(CLIENT_ID_KEY, generated);
     return generated;
   } catch {
     return `jz_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -48,7 +50,7 @@ export function getOrCreateClientId(): string {
 
 export function loadPlayerName(isAr: boolean): string {
   try {
-    const saved = window.localStorage.getItem(PLAYER_NAME_KEY);
+    const saved = safeLocalStorage.getItem(PLAYER_NAME_KEY);
     if (saved && saved.trim().length > 0) return saved.trim().slice(0, 20);
   } catch {
     // ignore
@@ -59,7 +61,7 @@ export function loadPlayerName(isAr: boolean): string {
 
 export function savePlayerName(name: string): void {
   try {
-    window.localStorage.setItem(PLAYER_NAME_KEY, name.trim().slice(0, 20));
+    safeLocalStorage.setItem(PLAYER_NAME_KEY, name.trim().slice(0, 20));
   } catch {
     // ignore
   }

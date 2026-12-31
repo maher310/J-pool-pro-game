@@ -203,51 +203,6 @@ interface RoyalPoolGameProps {
   standalone?: boolean;
 }
 
-const ALLOWED_POOL_DOMAINS = [
-  'juzoorplay.com',
-  'crazygames.com',
-  'poki.com',
-  'itch.io',
-  'itch.zone',
-  'gamemonetize.com',
-  'gamemonetize.co',
-  'vercel.app',
-  'netlify.app',
-  'usercontent.goog',
-  'googleusercontent.com',
-  'google.com',
-  'localhost',
-] as const;
-
-function matchesAllowedDomain(hostname: string): boolean {
-  const host = hostname.trim().toLowerCase();
-  if (!host) return false;
-  return ALLOWED_POOL_DOMAINS.some((domain) => host === domain || host.endsWith(`.${domain}`));
-}
-
-function isAllowedPoolDomain(): boolean {
-  if (typeof window === 'undefined') return true;
-  if (matchesAllowedDomain(window.location.hostname)) return true;
-  if (window.location.ancestorOrigins && window.location.ancestorOrigins.length > 0) {
-    for (let i = 0; i < window.location.ancestorOrigins.length; i += 1) {
-      try {
-        const originHost = new URL(window.location.ancestorOrigins[i]).hostname;
-        if (matchesAllowedDomain(originHost)) return true;
-      } catch {
-        // ignore invalid ancestor origin
-      }
-    }
-  }
-  if (typeof document !== 'undefined' && document.referrer) {
-    try {
-      const refHost = new URL(document.referrer).hostname;
-      if (matchesAllowedDomain(refHost)) return true;
-    } catch {
-      // ignore invalid referrer URL
-    }
-  }
-  return false;
-}
 
 export function triggerGameMonetizeBanner(): void {
   if (typeof window === 'undefined') return;
@@ -548,34 +503,6 @@ function TurnAvatarRing({
 }
 
 export function RoyalPoolGame(props: RoyalPoolGameProps) {
-  const allowed = useMemo(() => isAllowedPoolDomain(), []);
-
-  if (!allowed) {
-    return (
-      <div
-        dir="ltr"
-        className="flex h-[100dvh] w-full flex-col items-center justify-center bg-[#0B1120] p-6 text-center text-slate-100"
-      >
-        <div className="w-full max-w-sm space-y-4 rounded-3xl border border-[#F59E0B]/40 bg-[#151F32] p-7 shadow-2xl">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#F59E0B]/50 bg-[#0B1120] text-[#F59E0B]">
-            <Crown className="h-7 w-7" />
-          </div>
-          <h1 className="text-xl font-black text-white">J Pool Pro</h1>
-          <p className="text-xs leading-relaxed text-slate-300">
-            This game can only be played on authorized platforms. Play officially on Juzoor Play.
-          </p>
-          <a
-            href="https://juzoorplay.com"
-            rel="noopener noreferrer"
-            className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#F59E0B] text-xs font-black text-[#0B1120] transition hover:bg-[#FBBF24]"
-          >
-            Play on Juzoor Play
-          </a>
-        </div>
-      </div>
-    );
-  }
-
   return <RoyalPoolGameInner {...props} />;
 }
 

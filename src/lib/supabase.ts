@@ -24,21 +24,35 @@ function validateSupabaseProjectUrl(url: string): {valid: boolean; reason: 'miss
 
 const urlCheck = validateSupabaseProjectUrl(rawUrl);
 
+import {safeLocalStorage} from '../utils/safeStorage';
+
 export const supabaseConfigStatus = {
   isConfigured: urlCheck.valid && rawAnonKey.length > 10,
   urlIssue: urlCheck.reason,
   keyMissing: rawAnonKey.length <= 10,
 };
 
-export const supabase: SupabaseClient | null = supabaseConfigStatus.isConfigured
-  ? createClient(rawUrl, rawAnonKey, {
+let clientInstance: SupabaseClient | null = null;
+if (supabaseConfigStatus.isConfigured) {
+  try {
+    clientInstance = createClient(rawUrl, rawAnonKey, {
       auth: {
         autoRefreshToken: true,
         persistSession: true,
-        detectSessionInUrl: true,
+        detectSessionInUrl: false,
+        storage: {
+          getItem: (key: string) => safeLocalStorage.getItem(key),
+          setItem: (key: string, value: string) => safeLocalStorage.setItem(key, value),
+          removeItem: (key: string) => safeLocalStorage.removeItem(key),
+        },
       },
-    })
-  : null;
+    });
+  } catch {
+    clientInstance = null;
+  }
+}
+
+export const supabase: SupabaseClient | null = clientInstance;
 
 // Hold active access token in JS memory for attaching Authorization: Bearer headers
 let currentAccessToken: string | null = null;

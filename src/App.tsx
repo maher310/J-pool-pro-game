@@ -2,12 +2,10 @@ import {useEffect, useMemo} from 'react';
 import {GlobalToastHost} from './components/common/GlobalToastHost';
 import {OfflineIndicator} from './components/OfflineIndicator';
 import {RoyalPoolGame} from './components/strategy/pool/RoyalPoolGame';
-import {supabase} from './lib/supabase';
 import {useSeoHead} from './seo/useSeoHead';
 import {readDeepLinkFromUrl} from './utils/deepLinks';
 import {markGameStart} from './utils/gtagEvents';
 import './utils/iosAudioUnlock';
-import {trackPageVisit, trackStandaloneLaunchOnce} from './utils/pwaAnalytics';
 
 type PoolLaunchMode = 'ai' | 'private' | 'live' | 'trick' | null;
 
@@ -48,10 +46,11 @@ export default function App() {
   useSeoHead('strategy_zone', 'en', 'pool', null);
 
   useEffect(() => {
-    markGameStart('pool');
-    if (!supabase) return;
-    trackStandaloneLaunchOnce();
-    void trackPageVisit(window.location.pathname);
+    try {
+      markGameStart('pool');
+    } catch {
+      // ignore
+    }
   }, []);
 
   return (

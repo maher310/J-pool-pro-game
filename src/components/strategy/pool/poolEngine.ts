@@ -1,4 +1,5 @@
 import type {AiDifficulty} from '../strategyTypes';
+import {safeLocalStorage} from '../../../utils/safeStorage';
 
 export const OUTER_W = 1000;
 export const OUTER_H = 560;
@@ -1929,7 +1930,7 @@ export function generateTrickShotStage(stage: number): TrickStageData {
 
 export function loadPoolProgress(): PoolProgressData {
   try {
-    const raw = window.localStorage.getItem(POOL_PROGRESS_KEY);
+    const raw = safeLocalStorage.getItem(POOL_PROGRESS_KEY);
     if (!raw) return {highestUnlocked: 1, completed: {}};
     const parsed = JSON.parse(raw) as Partial<PoolProgressData>;
     return {
@@ -1960,7 +1961,7 @@ export function savePoolStageCompletion(
     },
   };
   try {
-    window.localStorage.setItem(POOL_PROGRESS_KEY, JSON.stringify(next));
+    safeLocalStorage.setItem(POOL_PROGRESS_KEY, JSON.stringify(next));
   } catch {
     // ignore quota errors
   }
