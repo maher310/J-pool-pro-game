@@ -3,16 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-08HER7RW7M"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-08HER7RW7M');
-    </script>
-    <!-- End Google tag (gtag.js) -->
-    <!-- GameMonetize SDK -->
+    <!-- GameMonetize SDK (Non-blocking / Offline resilient) -->
     <script type="text/javascript">
       window.SDK_OPTIONS = {
         gameId: "ioz3bpg0o8lh4lbbnnf161ovv8gegyg5",
@@ -32,79 +23,17 @@
       };
       (function (a, b, c) {
         var d = a.getElementsByTagName(b)[0];
-        a.getElementById(c) || (a = a.createElement(b), a.id = c, a.src = "https://api.gamemonetize.com/sdk.js", d.parentNode.insertBefore(a, d))
+        if (!a.getElementById(c)) {
+          var s = a.createElement(b);
+          s.id = c;
+          s.src = "https://api.gamemonetize.com/sdk.js";
+          s.async = true;
+          s.onerror = function() {};
+          d.parentNode.insertBefore(s, d);
+        }
       })(document, "script", "gamemonetize-sdk");
     </script>
-    <meta name="google-site-verification" content="fq19GZU35VwJQ12GmRed2XHYhGYrA83zRJDc9wg6Zkw" />
-    <title>J Pool Pro | Online 8-Ball, 9-Ball &amp; Trickshot Billiards</title>
-    <link rel="canonical" href="https://juzoorplay.com/games/pool" />
-    <link rel="icon" href="./favicon.ico" sizes="48x48" />
-    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
-    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-    <link rel="manifest" href="./manifest.json" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="J Pool Pro" />
-    <meta
-      name="description"
-      content="Play J Pool Pro free in your browser. Features Royal Blue tournament felt, 60fps physics, ghost-ball laser aim, online rooms, smart AI, Blitz 60s, and 150 trick-shot stages."
-    />
-    <meta
-      name="keywords"
-      content="J Pool Pro, 8-Ball Pool, 9-Ball Pool, Online Billiards, Trickshot Pool, Free Browser Pool Game"
-    />
-    <meta property="og:title" content="J Pool Pro | Online 8-Ball, 9-Ball &amp; Trickshot Billiards" />
-    <meta
-      property="og:description"
-      content="Play J Pool Pro free in your browser. Features Royal Blue tournament felt, 60fps physics, ghost-ball laser aim, online rooms, smart AI, Blitz 60s, and 150 trick-shot stages."
-    />
-    <meta property="og:url" content="https://juzoorplay.com/games/pool" />
-    <meta property="og:site_name" content="J Pool Pro" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:locale:alternate" content="ar_AR" />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://juzoorplay.com/og-image.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="J Pool Pro | Online 8-Ball, 9-Ball &amp; Trickshot Billiards" />
-    <meta
-      name="twitter:description"
-      content="Play J Pool Pro free in your browser. Features Royal Blue tournament felt, 60fps physics, ghost-ball laser aim, online rooms, smart AI, Blitz 60s, and 150 trick-shot stages."
-    />
-    <meta name="twitter:image" content="https://juzoorplay.com/og-image.jpg" />
-    <meta name="theme-color" content="#0B1120" />
-    <script type="application/ld+json" id="juzoor-seo-jsonld">
-      {
-        "@context": "https://schema.org",
-        "@type": "VideoGame",
-        "name": "J Pool Pro",
-        "url": "https://juzoorplay.com/games/pool",
-        "description": "Play J Pool Pro free in your browser. Features Royal Blue tournament felt, 60fps physics, ghost-ball laser aim, online rooms, smart AI, Blitz 60s, and 150 trick-shot stages.",
-        "genre": "Sports & Multiplayer Billiards",
-        "playMode": ["SinglePlayer", "MultiPlayer"],
-        "gamePlatform": ["Web Browser", "Mobile Browser", "Desktop Browser"],
-        "applicationCategory": "Game",
-        "operatingSystem": "All",
-        "inLanguage": ["en"]
-      }
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      onload="this.onload=null;this.rel='stylesheet'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
+
     <style id="juzoor-critical-css">
       html, body, #root {
         margin: 0;
